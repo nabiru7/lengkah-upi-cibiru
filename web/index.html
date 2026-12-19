@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lengkah | Penunjuk Jalan Kampus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Lengkah beranda">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span>Lengkah</span>
+    </a>
+    <span class="campus-name">UPI Kampus Cibiru</span>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel">
+      <div class="panel-heading">
+        <p class="eyebrow">Penunjuk Rute</p>
+        <h1>Ke mana kamu pergi?</h1>
+      </div>
+
+      <form id="route-form">
+        <label class="field">
+          <span>Lokasi awal</span>
+          <span class="select-wrap">
+            <button class="location-dot start-dot" id="pick-start" type="button" aria-label="Pilih lokasi awal dari peta" title="Pilih lokasi awal dari peta"></button>
+            <input id="start" name="start" list="spot-list" autocomplete="off" required placeholder="Ketik nama atau nomor spot">
+          </span>
+        </label>
+
+        <button class="swap-button" id="swap" type="button" aria-label="Tukar lokasi awal dan tujuan" title="Tukar lokasi">⇅</button>
+
+        <label class="field">
+          <span>Tujuan</span>
+          <span class="select-wrap">
+            <button class="location-dot destination-dot" id="pick-destination" type="button" aria-label="Pilih tujuan dari peta" title="Pilih tujuan dari peta"></button>
+            <input id="destination" name="destination" list="spot-list" autocomplete="off" required placeholder="Ketik nama atau nomor spot">
+          </span>
+        </label>
+
+        <datalist id="spot-list"></datalist>
+
+        <fieldset class="condition-control">
+          <legend>Kondisi jalur</legend>
+          <label><input type="radio" name="condition" value="normal" checked><span>Normal</span></label>
+          <label><input type="radio" name="condition" value="renovation"><span>Akses Terbatas</span></label>
+        </fieldset>
+
+        <button class="search-button" type="submit">
+          <span>Cari rute</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+
+      <section id="result" class="result" aria-live="polite">
+        <p class="result-empty">Pilih lokasi untuk melihat rute.</p>
+      </section>
+    </aside>
+
+    <section class="map-shell" aria-label="Peta Kampus UPI Cibiru">
+      <div class="map-toolbar">
+        <span id="map-status"><span class="status-dot"></span> Peta kondisi normal</span>
+        <button id="reset-map" type="button" title="Tampilkan semua rute">Atur ulang</button>
+      </div>
+
+      <svg id="campus-map" viewBox="0 0 1000 680" role="img" aria-label="Peta simpul kampus sementara">
+        <g class="map-grid" aria-hidden="true">
+          <path d="M0 170H1000M0 340H1000M0 510H1000M200 0V680M400 0V680M600 0V680M800 0V680"></path>
+        </g>
+        <g id="building-layer" aria-hidden="true">
+          <path class="building building-a" d="M78 112H250V230H78Z"></path>
+          <path class="building building-b" d="M398 80H580V195H398Z"></path>
+          <path class="building building-c" d="M724 118H936V254H724Z"></path>
+          <path class="building building-d" d="M314 408H480V532H314Z"></path>
+          <path class="building building-e" d="M584 438H748V580H584Z"></path>
+          <path class="building muted" d="M820 380H928V488H820Z"></path>
+        </g>
+        <g id="edge-layer"></g>
+        <g id="route-layer"></g>
+        <g id="node-layer"></g>
+      </svg>
+
+      <div class="map-legend">
+        <span><i class="legend-line shortest"></i> Rute terpendek</span>
+        <span><i class="legend-line alternative"></i> Alternatif</span>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
