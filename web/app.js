@@ -1,4 +1,11 @@
 // Koordinat diturunkan langsung dari Point di KML, lalu dinormalisasi ke viewBox 1000x680.
+/*
+ * Lengkah - aplikasi penunjuk rute kampus.
+ * File ini mengelola data tampilan, pencarian lokasi, interaksi peta,
+ * pembangunan graf, Dijkstra, rute alternatif, dan pembaruan hasil UI.
+ * Konstanta positions dan normalEdges harus tetap sinkron dengan KML/data laporan.
+ */
+
 const positions = {
   1: [781, 604], 2: [599, 608], 3: [229, 610], 4: [281, 436],
   5: [147, 499], 6: [300, 562], 7: [469, 432], 8: [700, 411],
@@ -44,10 +51,18 @@ const edgeLayer = document.querySelector("#edge-layer");
 const routeLayer = document.querySelector("#route-layer");
 const nodeLayer = document.querySelector("#node-layer");
 const mapStatus = document.querySelector("#map-status");
-const spotList = document.querySelector("#spot-list");
+const locationPicker = document.querySelector("#location-picker");
+const pickerTitle = document.querySelector("#location-picker-title");
+const pickerSearch = document.querySelector("#spot-search");
+const pickerResults = document.querySelector("#picker-results");
+const pickerClose = document.querySelector("#picker-close");
+const openStartPicker = document.querySelector("#open-start-picker");
+const openDestinationPicker = document.querySelector("#open-destination-picker");
 const pickStart = document.querySelector("#pick-start");
 const pickDestination = document.querySelector("#pick-destination");
 let selectionMode = null;
+let pickerMode = null;
+let pickerIndex = 0;
 
 function svgElement(name, attributes = {}) {
   const element = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -138,6 +153,7 @@ function routeName(route) {
   return route.map(spotName).join(" - ");
 }
 
+// Mengubah daftar sisi berbobot menjadi daftar tetangga tak berarah.
 function buildGraph(edges) {
   const graph = {};
   edges.forEach(([a, b, distance]) => {
@@ -149,6 +165,7 @@ function buildGraph(edges) {
   return graph;
 }
 
+// Mencari jarak dan urutan simpul terpendek menggunakan Dijkstra.
 function dijkstra(graph, start, destination) {
   const distances = { [start]: 0 };
   const previous = {};
@@ -179,6 +196,7 @@ function dijkstra(graph, start, destination) {
   return { distance: Math.round(distances[destination] * 10) / 10, route };
 }
 
+// Mencari jalur sederhana lain dengan total tidak melebihi batas alternatif.
 function alternativeRoutes(graph, start, destination, limit) {
   const results = [];
 
@@ -222,12 +240,86 @@ function getSpotId(input) {
   return partialName?.id;
 }
 
+// Custom picker: satu dialog dipakai untuk awal/tujuan agar pencarian tidak
+// bergantung pada dropdown browser atau datalist.
+function filteredSpots(query) {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return spots;
+  return spots.filter((spot) =>
+    `${spot.id} ${spot.name}`.toLowerCase().includes(normalized)
+  );
+}
+
+function renderPickerResults(query = "") {
+  const matches = filteredSpots(query);
+  pickerIndex = 0;
+  pickerResults.replaceChildren();
+
+  if (!matches.length) {
+    const empty = document.createElement("p");
+    empty.className = "picker-empty";
+    empty.textContent = "Spot tidak ditemukan.";
+    pickerResults.append(empty);
+    return;
+  }
+
+  matches.forEach((spot, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `picker-result${index === 0 ? " active" : ""}`;
+    button.setAttribute("role", "option");
+    button.dataset.id = spot.id;
+    button.innerHTML = `<span class="picker-result-id">${spot.id}</span><span class="picker-result-name">${spot.name}</span><span class="picker-result-arrow">→</span>`;
+    button.addEventListener("click", () => selectSpotFromPicker(spot.id));
+    pickerResults.append(button);
+  });
+}
+
+function openLocationPicker(mode) {
+  pickerMode = mode;
+  pickerTitle.textContent = mode === "start" ? "Lokasi awal" : "Tujuan";
+  pickerSearch.value = "";
+  renderPickerResults();
+  locationPicker.showModal();
+  requestAnimationFrame(() => pickerSearch.focus());
+}
+
+function selectSpotFromPicker(id) {
+  const input = pickerMode === "start" ? startSelect : destinationSelect;
+  setSpotValue(input, id);
+  locationPicker.close();
+  form.requestSubmit();
+}
+
+pickerSearch.addEventListener("input", () => renderPickerResults(pickerSearch.value));
+pickerClose.addEventListener("click", () => locationPicker.close());
+locationPicker.addEventListener("click", (event) => {
+  if (event.target === locationPicker) locationPicker.close();
+});
+
+pickerSearch.addEventListener("keydown", (event) => {
+  const buttons = [...pickerResults.querySelectorAll(".picker-result")];
+  if (!buttons.length) return;
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    pickerIndex = event.key === "ArrowDown"
+      ? Math.min(pickerIndex + 1, buttons.length - 1)
+      : Math.max(pickerIndex - 1, 0);
+    buttons.forEach((button, index) => button.classList.toggle("active", index === pickerIndex));
+    buttons[pickerIndex].scrollIntoView({ block: "nearest" });
+  }
+  if (event.key === "Enter") {
+    event.preventDefault();
+    selectSpotFromPicker(Number(buttons[pickerIndex].dataset.id));
+  }
+});
+
+openStartPicker.addEventListener("click", () => openLocationPicker("start"));
+openDestinationPicker.addEventListener("click", () => openLocationPicker("destination"));
+startSelect.addEventListener("click", () => openLocationPicker("start"));
+destinationSelect.addEventListener("click", () => openLocationPicker("destination"));
+
 function loadSpots() {
-  spotList.replaceChildren(...spots.map((spot) => {
-    const option = document.createElement("option");
-    option.value = `${spot.id}. ${spot.name}`;
-    return option;
-  }));
   setSpotValue(startSelect, 18);
   setSpotValue(destinationSelect, 7);
 

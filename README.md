@@ -70,6 +70,19 @@ rute-kampus-upi-cibiru/
 
 Nomor spot saat memilih sama dengan kode simpul di laporan (misal 18 = V18 = GateBall).
 
+## Dokumentasi `web/app.js`
+
+- `spots`: daftar 22 lokasi beserta nama dan ID.
+- `normalEdges` dan `restrictedSpots`: sumber graf normal serta spot yang ditutup saat akses terbatas.
+- `positions`: koordinat tampilan node yang diturunkan dari KML ke viewBox SVG `1000x680`.
+- `buildGraph()`: mengubah daftar sisi menjadi daftar tetangga tak berarah.
+- `dijkstra()`: mencari rute terpendek dan menyusun jalur dari catatan simpul sebelumnya.
+- `alternativeRoutes()`: mencari rute lain maksimal 30% dari jarak terpendek, lalu mengambil tiga teratas.
+- `openLocationPicker()`, `renderPickerResults()`, dan `selectSpotFromPicker()`: mengelola pencarian lokasi melalui dialog desktop atau bottom sheet mobile.
+- Picker mendukung pencarian nama/nomor, panah atas/bawah, Enter, klik, Escape, dan klik backdrop.
+- Dot pada field awal/tujuan mengaktifkan `selectionMode`; klik simpul peta mengisi field yang dipilih.
+- `form requestSubmit()`: pemicu utama untuk menghitung ulang garis rute dan hasil jarak.
+
 ## Cara kerja Dijkstra di program ini
 
 1. Jarak ke titik awal = 0, jarak ke semua titik lain dianggap tak terhingga.

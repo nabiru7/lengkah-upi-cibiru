@@ -26,25 +26,25 @@
       </div>
 
       <form id="route-form">
-        <label class="field">
+        <div class="field">
           <span>Lokasi awal</span>
-          <span class="select-wrap">
+          <div class="select-wrap">
             <button class="location-dot start-dot" id="pick-start" type="button" aria-label="Pilih lokasi awal dari peta" title="Pilih lokasi awal dari peta"></button>
-            <input id="start" name="start" list="spot-list" autocomplete="off" required placeholder="Ketik nama atau nomor spot">
-          </span>
-        </label>
+            <input id="start" name="start" value="18. GateBall" readonly required aria-label="Lokasi awal" placeholder="Pilih lokasi awal">
+            <button class="field-picker-button" id="open-start-picker" type="button" aria-label="Cari lokasi awal">Cari</button>
+          </div>
+        </div>
 
         <button class="swap-button" id="swap" type="button" aria-label="Tukar lokasi awal dan tujuan" title="Tukar lokasi">⇅</button>
 
-        <label class="field">
+        <div class="field">
           <span>Tujuan</span>
-          <span class="select-wrap">
+          <div class="select-wrap">
             <button class="location-dot destination-dot" id="pick-destination" type="button" aria-label="Pilih tujuan dari peta" title="Pilih tujuan dari peta"></button>
-            <input id="destination" name="destination" list="spot-list" autocomplete="off" required placeholder="Ketik nama atau nomor spot">
-          </span>
-        </label>
-
-        <datalist id="spot-list"></datalist>
+            <input id="destination" name="destination" value="7. Gedung Baru" readonly required aria-label="Tujuan" placeholder="Pilih tujuan">
+            <button class="field-picker-button" id="open-destination-picker" type="button" aria-label="Cari tujuan">Cari</button>
+          </div>
+        </div>
 
         <fieldset class="condition-control">
           <legend>Kondisi jalur</legend>
@@ -92,6 +92,21 @@
       </div>
     </section>
   </main>
+
+  <dialog class="location-picker" id="location-picker" aria-labelledby="location-picker-title">
+    <div class="location-picker-header">
+      <div>
+        <p class="picker-kicker">Pilih lokasi</p>
+        <h2 id="location-picker-title">Lokasi awal</h2>
+      </div>
+      <button class="picker-close" id="picker-close" type="button" aria-label="Tutup pencarian">×</button>
+    </div>
+    <label class="picker-search-wrap">
+      <span aria-hidden="true">⌕</span>
+      <input id="spot-search" type="search" autocomplete="off" placeholder="Cari nama atau nomor spot">
+    </label>
+    <div class="picker-results" id="picker-results" role="listbox" aria-label="Daftar spot"></div>
+  </dialog>
 
   <script src="/app.js" defer></script>
 </body>
